@@ -1,0 +1,2 @@
+background.onnx  IS-Net general use, from DIS by Xuebin Qin and others (github.com/xuebinqin/DIS), Apache License 2.0. ONNX export from rembg, made smaller here with onnxruntime dynamic quantization.
+erase.onnx       MI-GAN, Copyright (c) 2024 Picsart AI Research (PAIR), MIT License. ONNX pipeline from huggingface.co/andraniksargsyan/migan.

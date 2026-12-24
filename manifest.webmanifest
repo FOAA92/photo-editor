@@ -1,0 +1,61 @@
+{
+ "name": "Photo Editor",
+ "short_name": "Photo Editor",
+ "description": "Mark up pictures and screenshots. Runs on your device.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#020103",
+ "theme_color": "#020103",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "file_handlers": [
+  {
+   "action": "./",
+   "accept": {
+    "image/png": [
+     ".png"
+    ],
+    "image/jpeg": [
+     ".jpg",
+     ".jpeg"
+    ],
+    "image/webp": [
+     ".webp"
+    ],
+    "image/gif": [
+     ".gif"
+    ],
+    "image/bmp": [
+     ".bmp"
+    ],
+    "image/avif": [
+     ".avif"
+    ],
+    "application/x-photoedit": [
+     ".photoedit"
+    ]
+   }
+  }
+ ],
+ "launch_handler": {
+  "client_mode": "focus-existing"
+ }
+}
