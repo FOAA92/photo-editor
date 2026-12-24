@@ -1171,12 +1171,18 @@ const SITE = 'https://foaa92.github.io/photo-editor/', ORT = window.LIB || 'http
 const MODELS = { bg: { file: 'background.onnx', input: 'input_image', size: 46360717, sha: 'f1b1c6f7656e532627697afc989d953be1e7ef8f55a718f3611e8c9fd50cdef7', what: 'Remove background' }, erase: { file: 'erase.onnx', size: 28079181, sha: '6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b', what: 'Remove an object' } };
 const hex = (b) => [...new Uint8Array(b)].map((v) => v.toString(16).padStart(2, '0')).join(''), mb = (n) => (n / 1e6).toFixed(1) + ' MB';
 const WORKER = `let O, S = {}; onmessage = async (e) => { const m = e.data; try {
-  if (!O) { O = await import(m.ort + 'ort.wasm.min.mjs'); O.env.wasm.wasmPaths = m.ort; O.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(8, Math.max(1, (navigator.hardwareConcurrency || 4) >> 1)) : 1; }
+  if (!O) { const u = m.ort.map(([b, type]) => URL.createObjectURL(new Blob([b], { type }))); O = await import(u[0]); O.env.wasm.wasmPaths = { mjs: u[1], wasm: u[2] }; O.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(8, Math.max(1, (navigator.hardwareConcurrency || 4) >> 1)) : 1; }
   if (!S[m.k]) S[m.k] = await O.InferenceSession.create(new Uint8Array(m.model), { executionProviders: ['wasm'] });
   const f = {}; for (const n in m.in) f[n] = new O.Tensor(m.in[n].type, m.in[n].data, m.in[n].dims); const r = await S[m.k].run(f), o = r[S[m.k].outputNames[0]]; postMessage({ id: m.id, data: o.data, dims: [...o.dims] }, [o.data.buffer]);
 } catch (x) { postMessage({ id: m.id, error: String(x && x.message || x) }); } };`;
 let wk = null, wid = 0; const loaded = {};
-function infer(k, input) { if (!wk) wk = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })), { type: 'module' }); return new Promise((ok, no) => { const id = ++wid, f = (e) => { if (e.data.id !== id) return; wk.removeEventListener('message', f); e.data.error ? no(new Error(e.data.error)) : ok(e.data); }; wk.addEventListener('message', f); wk.onerror = (e) => no(new Error(e.message || 'worker')); wk.postMessage({ id, k, ort: new URL(ORT, location.href).href, model: loaded[k], in: input }); }); }
+/* the runtime is handed to the worker as local copies: that works from a file, a web address and the Windows app, and later without internet */
+let ortUrls = null;
+async function runtime() { if (ortUrls) return ortUrls; const u = []; for (const [f, type] of [['ort.wasm.min.mjs', 'text/javascript'], ['ort-wasm-simd-threaded.mjs', 'text/javascript'], ['ort-wasm-simd-threaded.wasm', 'application/wasm']]) { const key = 'ort-1.31.1/' + f; let b = null; try { b = await tx('files', 'readonly', (s) => s.get(key)); } catch (e) { /* not kept */ } if (!b) { const r = await fetch(new URL(ORT, location.href).href + f); if (!r.ok) throw new Error('no internet'); b = await r.arrayBuffer(); try { await tx('files', 'readwrite', (s) => s.put(b, key)); } catch (e) { /* fine */ } } u.push([b, type]); } return (ortUrls = u); }
+async function infer(k, input) {
+  const ort = await runtime(); if (!wk) wk = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })));
+  return new Promise((ok, no) => { const w = wk, id = ++wid, end = () => { clearTimeout(t); dlgDone = null; w.removeEventListener('message', f); }, kill = (why) => { end(); w.terminate(); if (wk === w) wk = null; no(new Error(why)); }, f = (e) => { if (e.data.id !== id) return; end(); e.data.error ? no(new Error(e.data.error)) : ok(e.data); }, t = setTimeout(() => kill('it took too long'), 180000); dlgDone = () => kill('stopped'); w.addEventListener('message', f); w.onerror = (e) => kill(e.message || 'the helper did not start'); w.postMessage({ id, k, ort, model: loaded[k], in: input }); });
+}
 function busy(t) { const d = dialog(`<h2>${t}</h2><p id="btext">Working on your device.</p><div class="p-meter"><i id="bbar" style="width:4%"></i></div>`, 'busy'); return { bar(p, t2) { const b = $('#bbar', d), x = $('#btext', d); if (b) b.style.width = p * 100 + '%'; if (t2 && x) x.textContent = t2; }, end: closeDialog }; }
 async function model(k) {
   if (loaded[k]) return true; const M = MODELS[k]; let b = null; try { b = await tx('files', 'readonly', (s) => s.get(M.sha)); } catch (e) { /* not kept */ } if (b) { loaded[k] = b; return true; }
@@ -1190,7 +1196,7 @@ async function removeBackground() {
   try { const c = mk(N, N), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#808080'; x.fillRect(0, 0, N, N); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, N, N); const d = x.getImageData(0, 0, N, N).data, t = new Float32Array(3 * N * N); for (let i = 0; i < N * N; i++) for (let k = 0; k < 3; k++) t[k * N * N + i] = d[i * 4 + k] / 255 - 0.5;
     const r = await infer('bg', { [MODELS.bg.input || 'input']: { type: 'float32', data: t, dims: [1, 3, N, N] } }); if (!D || D.base !== src) { w.end(); return; } let lo = 1e9, hi = -1e9; for (const v of r.data) { if (v < lo) lo = v; if (v > hi) hi = v; } const m = x.createImageData(N, N); for (let i = 0; i < N * N; i++) m.data[i * 4 + 3] = 255 * (r.data[i] - lo) / (hi - lo || 1); x.putImageData(m, 0, 0);
     w.end(); edit(() => { const o = mk(src.width, src.height), y = o.getContext('2d'); y.drawImage(src, 0, 0); y.globalCompositeOperation = 'destination-in'; y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, o.width, o.height); D.base = o; }); toast('Background removed. Turn on a background at the right, or save it as PNG to keep it see-through.', 6000); fire('bg');
-  } catch (e) { w.end(); console.warn(e); toast('That did not work on this device: ' + e.message, 6000); }
+  } catch (e) { w.end(); console.warn(e); toast(e.message === 'stopped' ? 'Stopped.' : 'That did not work on this device: ' + e.message, 6000); }
 }
 async function eraseObject() {
   if (!mask.length) { toast('Paint over the thing first.'); return; } const saved = mask; if (!(await model('erase'))) return; mask = saved; const src = D.base, w = busy('Removing it'); w.bar(0.4);
@@ -1201,7 +1207,7 @@ async function eraseObject() {
     const r = await infer('erase', { image: { type: 'uint8', data: A, dims: [1, 3, h, n] }, mask: { type: 'uint8', data: B, dims: [1, 1, h, n] } }); if (!D || D.base !== src) { w.end(); return; } const o = x.createImageData(n, h); for (let i = 0; i < n * h; i++) { for (let q = 0; q < 3; q++) o.data[i * 4 + q] = r.data[q * n * h + i]; o.data[i * 4 + 3] = 255; } x.putImageData(o, 0, 0);
     /* only the painted part changes, with a soft edge */
     const p = mk(src.width, src.height), y = p.getContext('2d'); y.filter = `blur(${2 * unit()}px)`; y.drawImage(f, 0, 0); y.filter = 'none'; y.drawImage(f, 0, 0); y.globalCompositeOperation = 'source-in'; y.imageSmoothingQuality = 'high'; y.drawImage(c, a, b, W, H); w.end(); mask = []; edit(() => { const z = mk(src.width, src.height), q = z.getContext('2d'); q.drawImage(src, 0, 0); q.drawImage(p, 0, 0); D.base = z; }); toast('Removed. Paint again if something is left.'); fire('erase');
-  } catch (e) { w.end(); console.warn(e); toast('That did not work on this device: ' + e.message, 6000); }
+  } catch (e) { w.end(); console.warn(e); toast(e.message === 'stopped' ? 'Stopped.' : 'That did not work on this device: ' + e.message, 6000); }
 }
 let tess = null;
 async function readWords() {
