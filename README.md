@@ -7,9 +7,9 @@ Mark up pictures and screenshots: bent arrows, numbers, callouts, magnifier, spo
 | Version | How |
 |---|---|
 | Web app | Open https://foaa92.github.io/photo-editor/ in Chrome or Edge. **Install as an app** gives it its own window and "Open with". |
-| Single file | [Photo-Editor_v1.0.0.html](https://github.com/FOAA92/photo-editor/releases/latest). Double-click it. Nothing to install. |
-| Windows, installed | [Setup](https://github.com/FOAA92/photo-editor/releases/latest). Adds a screenshot key and an icon by the clock. |
-| Windows, portable | [Portable zip](https://github.com/FOAA92/photo-editor/releases/latest). Unzip, run PhotoEditor.exe. Settings stay in its own folder. |
+| Single file | [Photo-Editor_v1.0.0.html](https://foaa92.github.io/photo-editor/download/Photo-Editor_v1.0.0.html). Double-click it. Nothing to install. |
+| Windows, installed | [Setup](https://foaa92.github.io/photo-editor/download/Photo-Editor_Setup_v1.0.0.exe). Adds a screenshot key and an icon by the clock. |
+| Windows, portable | [Portable zip](https://foaa92.github.io/photo-editor/download/Photo-Editor_Portable_v1.0.0.zip). Unzip, run PhotoEditor.exe. Settings stay in its own folder. |
 
 Windows may say "Windows protected your PC", because the app is not signed with a paid certificate. **More info**, then **Run anyway**.
 
@@ -32,6 +32,6 @@ One editor in `src/`, packaged four ways.
 
 Build: `./package.sh <Dark-Prism-Ultra folder>`. Needs Python with Pillow, .NET 10, NSIS and zip. The look comes from the Dark Prism Ultra design system. The built web app lives on the `gh-pages` branch, with the two model files.
 
-To release: change `VERSION`, run `package.sh`, run the tests, copy `out/web/` to `gh-pages`, and add the files in `dist/` to a new GitHub release.
+To release: change `VERSION`, run `package.sh`, run the tests, copy `out/web/` to `gh-pages`, and put the files from `dist/` in its `download/` folder.
 
 Used with thanks: see [THIRD-PARTY.txt](THIRD-PARTY.txt).
