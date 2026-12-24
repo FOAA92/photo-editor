@@ -7,9 +7,10 @@ Mark up pictures and screenshots: bent arrows, numbers, callouts, magnifier, spo
 | Version | How |
 |---|---|
 | Web app | Open https://foaa92.github.io/photo-editor/ in Chrome or Edge. **Install as an app** gives it its own window and "Open with". |
-| Single file | [Photo-Editor_v1.0.0.html](https://foaa92.github.io/photo-editor/download/Photo-Editor_v1.0.0.html). Double-click it. Nothing to install. |
-| Windows, installed | [Setup](https://foaa92.github.io/photo-editor/download/Photo-Editor_Setup_v1.0.0.exe). Adds a screenshot key and an icon by the clock. |
-| Windows, portable | [Portable zip](https://foaa92.github.io/photo-editor/download/Photo-Editor_Portable_v1.0.0.zip). Unzip, run PhotoEditor.exe. Settings stay in its own folder. |
+| Phone | Open the web app address on the phone. Android: Chrome menu, **Add to Home screen**, **Install**. Then Photo Editor shows up when you share a picture. iPhone: Safari, Share, **Add to Home Screen**; pictures come in through Choose a picture. |
+| Single file | [Photo-Editor_v1.1.0.html](https://foaa92.github.io/photo-editor/download/Photo-Editor_v1.1.0.html). Double-click it. Nothing to install. |
+| Windows, installed | [Setup](https://foaa92.github.io/photo-editor/download/Photo-Editor_Setup_v1.1.0.exe). Adds a screenshot key and an icon by the clock. |
+| Windows, portable | [Portable zip](https://foaa92.github.io/photo-editor/download/Photo-Editor_Portable_v1.1.0.zip). Unzip, run PhotoEditor.exe. Settings stay in its own folder. |
 
 Windows may say "Windows protected your PC", because the app is not signed with a paid certificate. **More info**, then **Run anyway**.
 

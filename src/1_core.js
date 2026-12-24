@@ -121,7 +121,8 @@ function drawHide(x, it, src) {
 let toned = { base: null, key: '', c: null }, hidden = { key: '', c: null };
 function tone() {
   const a = D.adj, key = [a.b, a.c, a.s, a.t].join(); if (key === '0,0,0,0') return D.base; if (toned.base === D.base && toned.key === key) return toned.c;
-  const c = mk(D.base.width, D.base.height), x = c.getContext('2d'); x.filter = `brightness(${1 + a.b / 100}) contrast(${1 + a.c / 100}) saturate(${1 + a.s / 100})`; x.drawImage(D.base, 0, 0); x.filter = 'none';
+  const c = mk(D.base.width, D.base.height), x = c.getContext('2d'); if ('filter' in x && !window.NOFILTER) { x.filter = `brightness(${1 + a.b / 100}) contrast(${1 + a.c / 100}) saturate(${1 + a.s / 100})`; x.drawImage(D.base, 0, 0); x.filter = 'none'; }
+  else { /* iPhone and iPad: the same sums, done by hand */ x.drawImage(D.base, 0, 0); const m = x.getImageData(0, 0, c.width, c.height), d = m.data, B = 1 + a.b / 100, C = 1 + a.c / 100, s = 1 + a.s / 100, L = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) L[i] = (Math.min(255, i * B) - 127.5) * C + 127.5; for (let i = 0; i < d.length; i += 4) { const r = L[d[i]], G = L[d[i + 1]], b = L[d[i + 2]], y = 0.213 * r + 0.715 * G + 0.072 * b; d[i] = y + (r - y) * s; d[i + 1] = y + (G - y) * s; d[i + 2] = y + (b - y) * s; } x.putImageData(m, 0, 0); }
   if (a.t) { x.globalCompositeOperation = 'soft-light'; x.globalAlpha = Math.abs(a.t) / 100; x.fillStyle = a.t > 0 ? '#ff9a2e' : '#2e8dff'; x.fillRect(0, 0, c.width, c.height); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(D.base, 0, 0); }
   toned = { base: D.base, key, c }; return c;
 }
