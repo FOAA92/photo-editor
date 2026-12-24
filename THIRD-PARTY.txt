@@ -1,0 +1,9 @@
+Photo Editor uses these, with thanks:
+
+onnxruntime-web 1.31.1   Microsoft, MIT License. Runs the smart tools on your device.
+Tesseract.js 7.0.0       Apache License 2.0. Reads words in pictures. Downloaded from jsDelivr on first use.
+IS-Net (DIS)             Xuebin Qin and others, Apache License 2.0. Background removal. Made smaller with onnxruntime.
+MI-GAN                   Copyright (c) 2024 Picsart AI Research (PAIR), MIT License. Object removal.
+Outfit, JetBrains Mono   SIL Open Font License 1.1.
+Microsoft WebView2       Microsoft Software License Terms. Windows app only.
+.NET                     MIT License. Windows app only.
