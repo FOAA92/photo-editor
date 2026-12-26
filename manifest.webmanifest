@@ -1,6 +1,6 @@
 {
- "name": "Photo Editor",
- "short_name": "Photo Editor",
+ "name": "Flow Photo Editor",
+ "short_name": "Flow Photo",
  "description": "Mark up pictures and screenshots. Runs on your device.",
  "id": "./",
  "start_url": "./",
