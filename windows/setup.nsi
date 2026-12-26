@@ -1,20 +1,20 @@
-; Photo Editor installer. For this user only, so Windows never asks for an administrator.
+; Flow Photo Editor installer. For this user only, so Windows never asks for an administrator.
 Unicode true
 !include "MUI2.nsh"
-Name "Photo Editor"
+Name "Flow Photo Editor"
 OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\Photo Editor"
 RequestExecutionLevel user
 SetCompressor zlib
 VIProductVersion "${VER}.0"
-VIAddVersionKey "ProductName" "Photo Editor"
-VIAddVersionKey "FileDescription" "Photo Editor setup"
+VIAddVersionKey "ProductName" "Flow Photo Editor"
+VIAddVersionKey "FileDescription" "Flow Photo Editor setup"
 VIAddVersionKey "FileVersion" "${VER}"
 VIAddVersionKey "LegalCopyright" "Remy Hamel"
 !define MUI_ICON "app.ico"
 !define MUI_UNICON "app.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\PhotoEditor.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Open Photo Editor"
+!define MUI_FINISHPAGE_RUN_TEXT "Open Flow Photo Editor"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -29,7 +29,7 @@ VIAddVersionKey "LegalCopyright" "Remy Hamel"
 !macro UNTYPE E
   DeleteRegValue HKCU "Software\Classes\${E}\OpenWithProgids" "PhotoEditor.Picture"
 !macroend
-Section "Photo Editor" A
+Section "Flow Photo Editor" A
   SectionIn RO
   nsExec::Exec 'taskkill /IM PhotoEditor.exe /F'
   Sleep 600
@@ -37,11 +37,12 @@ Section "Photo Editor" A
   File "PhotoEditor.exe"
   File "LICENSES.txt"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortCut "$SMPROGRAMS\Photo Editor.lnk" "$INSTDIR\PhotoEditor.exe"
+  Delete "$SMPROGRAMS\Photo Editor.lnk"
+  CreateShortCut "$SMPROGRAMS\Flow Photo Editor.lnk" "$INSTDIR\PhotoEditor.exe"
   WriteRegStr HKCU "Software\Classes\PhotoEditor.Picture" "" "Picture"
-  WriteRegStr HKCU "Software\Classes\PhotoEditor.Picture\shell\open" "FriendlyAppName" "Photo Editor"
+  WriteRegStr HKCU "Software\Classes\PhotoEditor.Picture\shell\open" "FriendlyAppName" "Flow Photo Editor"
   WriteRegStr HKCU "Software\Classes\PhotoEditor.Picture\shell\open\command" "" '"$INSTDIR\PhotoEditor.exe" "%1"'
-  WriteRegStr HKCU "Software\Classes\Applications\PhotoEditor.exe" "FriendlyAppName" "Photo Editor"
+  WriteRegStr HKCU "Software\Classes\Applications\PhotoEditor.exe" "FriendlyAppName" "Flow Photo Editor"
   WriteRegStr HKCU "Software\Classes\Applications\PhotoEditor.exe\shell\open\command" "" '"$INSTDIR\PhotoEditor.exe" "%1"'
   !insertmacro TYPE ".png"
   !insertmacro TYPE ".jpg"
@@ -51,10 +52,10 @@ Section "Photo Editor" A
   !insertmacro TYPE ".bmp"
   !insertmacro TYPE ".avif"
   WriteRegStr HKCU "Software\Classes\.photoedit" "" "PhotoEditor.Project"
-  WriteRegStr HKCU "Software\Classes\PhotoEditor.Project" "" "Photo Editor project"
+  WriteRegStr HKCU "Software\Classes\PhotoEditor.Project" "" "Flow Photo Editor project"
   WriteRegStr HKCU "Software\Classes\PhotoEditor.Project\DefaultIcon" "" "$INSTDIR\PhotoEditor.exe,0"
   WriteRegStr HKCU "Software\Classes\PhotoEditor.Project\shell\open\command" "" '"$INSTDIR\PhotoEditor.exe" "%1"'
-  WriteRegStr HKCU "${UN}" "DisplayName" "Photo Editor"
+  WriteRegStr HKCU "${UN}" "DisplayName" "Flow Photo Editor"
   WriteRegStr HKCU "${UN}" "DisplayVersion" "${VER}"
   WriteRegStr HKCU "${UN}" "DisplayIcon" "$INSTDIR\PhotoEditor.exe"
   WriteRegStr HKCU "${UN}" "Publisher" "Remy Hamel"
@@ -64,7 +65,8 @@ Section "Photo Editor" A
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
 Section "Icon on the desktop" B
-  CreateShortCut "$DESKTOP\Photo Editor.lnk" "$INSTDIR\PhotoEditor.exe"
+  Delete "$DESKTOP\Photo Editor.lnk"
+  CreateShortCut "$DESKTOP\Flow Photo Editor.lnk" "$INSTDIR\PhotoEditor.exe"
 SectionEnd
 Section "Uninstall"
   nsExec::Exec 'taskkill /IM PhotoEditor.exe /F'
@@ -74,7 +76,9 @@ Section "Uninstall"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Photo Editor.lnk"
+  Delete "$SMPROGRAMS\Flow Photo Editor.lnk"
   Delete "$DESKTOP\Photo Editor.lnk"
+  Delete "$DESKTOP\Flow Photo Editor.lnk"
   !insertmacro UNTYPE ".png"
   !insertmacro UNTYPE ".jpg"
   !insertmacro UNTYPE ".jpeg"

@@ -1,4 +1,4 @@
-"""Photo Editor build: one editor, several packages.  python build.py <Dark-Prism-Ultra folder>
+"""Flow Photo Editor build: one editor, several packages.  python build.py <Dark-Prism-Ultra folder>
    out/Photo-Editor.html   single file, nothing to install
    out/web/                the web app (index.html, manifest, service worker, icons, models)
    out/windows.html        the page inside the Windows app"""
@@ -27,7 +27,7 @@ im=Image.open(R/'icon.png').convert('RGBA')
 for s in(192,512):im.resize((s,s),Image.LANCZOS).save(W/f'icon-{s}.png')
 mask=Image.new('RGBA',(512,512),(2,1,3,255));k=im.resize((380,380),Image.LANCZOS);mask.alpha_composite(k,(66,66));mask.save(W/'icon-maskable.png')
 types={'image/png':['.png'],'image/jpeg':['.jpg','.jpeg'],'image/webp':['.webp'],'image/gif':['.gif'],'image/bmp':['.bmp'],'image/avif':['.avif'],'application/x-photoedit':['.photoedit']}
-json.dump({'name':'Photo Editor','short_name':'Photo Editor','description':'Mark up pictures and screenshots. Runs on your device.','id':'./','start_url':'./','scope':'./','display':'standalone','background_color':'#020103','theme_color':'#020103','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icon-maskable.png','sizes':'512x512','type':'image/png','purpose':'maskable'}],'file_handlers':[{'action':'./','accept':types}],'share_target':{'action':'./share','method':'POST','enctype':'multipart/form-data','params':{'files':[{'name':'picture','accept':['image/*']}]}},'launch_handler':{'client_mode':'focus-existing'}},open(W/'manifest.webmanifest','w'),indent=1)
+json.dump({'name':'Flow Photo Editor','short_name':'Flow Photo','description':'Mark up pictures and screenshots. Runs on your device.','id':'./','start_url':'./','scope':'./','display':'standalone','background_color':'#020103','theme_color':'#020103','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icon-maskable.png','sizes':'512x512','type':'image/png','purpose':'maskable'}],'file_handlers':[{'action':'./','accept':types}],'share_target':{'action':'./share','method':'POST','enctype':'multipart/form-data','params':{'files':[{'name':'picture','accept':['image/*']}]}},'launch_handler':{'client_mode':'focus-existing'}},open(W/'manifest.webmanifest','w'),indent=1)
 (W/'sw.js').write_text((R/'src/sw.js').read_text().replace('__VERSION__',V+'-'+hashlib.sha256(app.encode()).hexdigest()[:8]))
 (W/'lib').mkdir(exist_ok=True);(W/'models').mkdir(exist_ok=True)
 for f in(R/'lib').iterdir():shutil.copy(f,W/'lib')

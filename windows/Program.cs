@@ -1,4 +1,4 @@
-// Photo Editor for Windows: the same editor as the web version, plus a screenshot key, an icon by the clock and "Open with".
+// Flow Photo Editor for Windows: the same editor as the web version, plus a screenshot key, an icon by the clock and "Open with".
 using System.Diagnostics; using System.Drawing.Imaging; using System.IO.Pipes; using System.Runtime.InteropServices; using System.Text; using System.Text.Json;
 using Microsoft.Web.WebView2.Core; using Microsoft.Web.WebView2.WinForms; using Microsoft.Win32;
 namespace PhotoEditor;
@@ -39,9 +39,9 @@ class Main : Form
 
     public Main(string file, bool hidden, bool shot)
     {
-        Text = "Photo Editor"; Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath); BackColor = Color.FromArgb(2, 1, 3); MinimumSize = new Size(560, 480); StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(1360, 840); Controls.Add(web); shotFirst = shot;
+        Text = "Flow Photo Editor"; Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath); BackColor = Color.FromArgb(2, 1, 3); MinimumSize = new Size(560, 480); StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(1360, 840); Controls.Add(web); shotFirst = shot;
         if (S.Bounds is { Length: 4 } b) { var r = new Rectangle(b[0], b[1], b[2], b[3]); if (Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(r))) { StartPosition = FormStartPosition.Manual; Bounds = r; } } if (S.Max && !hidden) WindowState = FormWindowState.Maximized;
-        var menu = new ContextMenuStrip(); menu.Items.Add("Take a screenshot", null, (_, _) => Capture(false)); menu.Items.Add("Open Photo Editor", null, (_, _) => Front()); menu.Items.Add(new ToolStripSeparator()); menu.Items.Add("Quit", null, (_, _) => Quit()); tray.Icon = Icon; tray.Text = "Photo Editor"; tray.ContextMenuStrip = menu; tray.Visible = true; tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) Front(); };
+        var menu = new ContextMenuStrip(); menu.Items.Add("Take a screenshot", null, (_, _) => Capture(false)); menu.Items.Add("Open Flow Photo Editor", null, (_, _) => Front()); menu.Items.Add(new ToolStripSeparator()); menu.Items.Add("Quit", null, (_, _) => Quit()); tray.Icon = Icon; tray.Text = "Flow Photo Editor"; tray.ContextMenuStrip = menu; tray.Visible = true; tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) Front(); };
         _ = Handle; int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); FirstKey(); if (file != null) Take(file); Listen(); _ = Start();
     }
     public void StartHidden() { }   // the window handle exists, so the key and the clock icon already work
@@ -57,8 +57,8 @@ class Main : Form
             c.NavigationStarting += (_, e) => { if (!e.Uri.StartsWith(Site)) e.Cancel = true; }; c.NewWindowRequested += (_, e) => { e.Handled = true; if (e.Uri.StartsWith("https://")) Process.Start(new ProcessStartInfo(e.Uri) { UseShellExecute = true }); };
             c.WebMessageReceived += (_, e) => { if (e.Source.StartsWith(Site)) Hear(e.TryGetWebMessageAsString()); }; c.ProcessFailed += (_, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) { ready = false; c.Reload(); } }; c.Navigate(Site);
         }
-        catch (WebView2RuntimeNotFoundException) { MessageBox.Show("Photo Editor needs Microsoft Edge WebView2, which is normally part of Windows. Install it from Microsoft, then start Photo Editor again.", "Photo Editor"); Process.Start(new ProcessStartInfo("https://developer.microsoft.com/microsoft-edge/webview2/") { UseShellExecute = true }); Quit(); }
-        catch (Exception x) { MessageBox.Show("Photo Editor could not start.\n\n" + x.Message, "Photo Editor"); Quit(); }
+        catch (WebView2RuntimeNotFoundException) { MessageBox.Show("Flow Photo Editor needs Microsoft Edge WebView2, which is normally part of Windows. Install it from Microsoft, then start Flow Photo Editor again.", "Flow Photo Editor"); Process.Start(new ProcessStartInfo("https://developer.microsoft.com/microsoft-edge/webview2/") { UseShellExecute = true }); Quit(); }
+        catch (Exception x) { MessageBox.Show("Flow Photo Editor could not start.\n\n" + x.Message, "Flow Photo Editor"); Quit(); }
     }
     void Serve(object _, CoreWebView2WebResourceRequestedEventArgs e)
     {
@@ -108,7 +108,7 @@ class Main : Form
     async void Quit() { if (quitting) return; quitting = true; Remember(); try { if (ready) await Task.WhenAny(web.CoreWebView2.ExecuteScriptAsync("PE.flushRecent()"), Task.Delay(1500)); await Task.Delay(400); } catch (Exception) { } tray.Visible = false; UnregisterHotKey(Handle, 1); if (!Visible) { Dispose(); Application.Exit(); } else Close(); }
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (!quitting && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; if (S.Tray) { Remember(); Hide(); if (!S.Told) { S.Told = true; S.Save(); tray.ShowBalloonTip(6000, "Photo Editor is still here", keyOk ? $"{S.Key} takes a screenshot. Right-click this icon to quit." : "Right-click this icon to quit.", ToolTipIcon.None); } } else Quit(); return; }
+        if (!quitting && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; if (S.Tray) { Remember(); Hide(); if (!S.Told) { S.Told = true; S.Save(); tray.ShowBalloonTip(6000, "Flow Photo Editor is still here", keyOk ? $"{S.Key} takes a screenshot. Right-click this icon to quit." : "Right-click this icon to quit.", ToolTipIcon.None); } } else Quit(); return; }
         tray.Visible = false; base.OnFormClosing(e);
     }
 }
@@ -120,7 +120,7 @@ class Picker : Form
     public Picker(Bitmap shot, Rectangle v)
     {
         all = shot; dim = new Bitmap(shot.Width, shot.Height, PixelFormat.Format32bppRgb); using (var g = Graphics.FromImage(dim)) { g.DrawImageUnscaled(shot, 0, 0); using var k = new SolidBrush(Color.FromArgb(120, 2, 1, 3)); g.FillRectangle(k, 0, 0, shot.Width, shot.Height); }
-        AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.Manual; ShowInTaskbar = false; TopMost = true; DoubleBuffered = true; KeyPreview = true; Cursor = Cursors.Cross; Bounds = v; Text = "Photo Editor: choose a part of the screen";
+        AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.Manual; ShowInTaskbar = false; TopMost = true; DoubleBuffered = true; KeyPreview = true; Cursor = Cursors.Cross; Bounds = v; Text = "Flow Photo Editor: choose a part of the screen";
         KeyDown += (_, e) => { if (e.KeyCode == Keys.Escape) DialogResult = DialogResult.Cancel; if (e.KeyCode == Keys.Enter) Whole(); };
         MouseDown += (_, e) => { if (e.Button == MouseButtons.Right) DialogResult = DialogResult.Cancel; else { a = b = e.Location; down = true; } }; MouseMove += (_, e) => { if (down) { var o = Box(); b = e.Location; var r = Rectangle.Union(o, Box()); r.Inflate(140, 60); Invalidate(r); } };
         MouseUp += (_, e) => { if (!down) return; down = false; b = e.Location; var r = Box(); if (r.Width < 5 || r.Height < 5) Whole(); else { Area = r; DialogResult = DialogResult.OK; } }; Shown += (_, _) => { Bounds = v; Activate(); };

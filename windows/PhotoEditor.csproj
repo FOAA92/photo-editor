@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows10.0.19041.0</TargetFramework><UseWindowsForms>true</UseWindowsForms><EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings><AssemblyName>PhotoEditor</AssemblyName><RootNamespace>PhotoEditor</RootNamespace><ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../VERSION').Trim())</Version><Product>Photo Editor</Product><AssemblyTitle>Photo Editor</AssemblyTitle><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../VERSION').Trim())</Version><Product>Flow Photo Editor</Product><AssemblyTitle>Flow Photo Editor</AssemblyTitle><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>true</SelfContained><PublishSingleFile>true</PublishSingleFile><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract><EnableCompressionInSingleFile>true</EnableCompressionInSingleFile><DebugType>none</DebugType><SatelliteResourceLanguages>en</SatelliteResourceLanguages><NoWarn>MSB3277;CS0108</NoWarn><MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages><InvariantGlobalization>true</InvariantGlobalization><ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup><PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" /></ItemGroup>

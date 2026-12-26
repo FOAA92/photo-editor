@@ -1,4 +1,4 @@
-Photo Editor uses these, with thanks:
+Flow Photo Editor uses these, with thanks:
 
 onnxruntime-web 1.31.1   Microsoft, MIT License. Runs the smart tools on your device.
 Tesseract.js 7.0.0       Apache License 2.0. Reads words in pictures. Downloaded from jsDelivr on first use.
